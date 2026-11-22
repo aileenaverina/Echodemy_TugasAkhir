@@ -38,11 +38,10 @@ class RegisteredUserController extends Controller
             'logo' => ['required', 'image', 'mimes:png,jpg,jpeg', 'max:2048'],
             'nama' => ['required', 'string', 'max:500'],
             'npsn' => ['required', 'string', 'size:8', 'unique:sekolahs,npsn'],
-            'singkatan' => ['required', 'string', 'max:5'],
             'jenjang' => ['required', 'in:SD,SMP,SMA,MK,MA,SMK'],
             'wilayah_kode' => [
                 'required',
-                Rule::exists('wilayahs', 'kode'),
+                Rule::exists('wilayahs', 'kode'),   
                 function ($attribute, $value, $fail) {
                     if (substr_count($value, '.') !== 3) {
                         $fail('Wilayah yang dipilih harus level kelurahan.');
@@ -66,7 +65,7 @@ class RegisteredUserController extends Controller
             'nomor_telepon' => $request->nomor_telepon,
             'email' => $request->email,
             'logo' => $logoPath,
-            'singkatan' => strtoupper($request->singkatan),
+            'singkatan' => Sekolah::generateSingkatan($request->nama),
             'jenjang' => $request->jenjang,
             'wilayah_kode' => $request->wilayah_kode, 
             'status' => Sekolah::STATUS_PENDING,

@@ -13,41 +13,28 @@ class GuruKelasController extends Controller
         $guru = auth()->user();
         $filter = $request->input('filter', 'aktif');
 
-        // Kelas di mana guru ini jadi Wali Kelas
-        $kelasWali = $guru->kelas()
-            ->where('status', $filter)
-            ->withCount('siswa as jumlah_siswa')
-            ->get()
-            ->map(function ($kelas) {
-                return (object) [
-                    'kelas' => $kelas,
-                    'label' => 'Wali Kelas',
-                    'mata_pelajaran' => null,
-                    'mpk' => null,
-                ];
-            });
-
-        // Kelas di mana guru ini jadi Pengajar mata pelajaran
-        $kelasPengajar = $guru->mataPelajaranKelasDiajar()
+        $items = $guru->mataPelajaranKelasDiajar()
             ->with(['kelas' => function ($q) use ($filter) {
                 $q->where('status', $filter)->withCount('siswa as jumlah_siswa');
             }, 'mataPelajaran'])
             ->get()
             ->filter(fn($mpk) => $mpk->kelas !== null)
-            ->map(function ($mpk) {
-                return (object) [
-                    'kelas' => $mpk->kelas,
-                    'label' => 'Pengajar',
-                    'mata_pelajaran' => $mpk->mataPelajaran,
-                    'mpk' => $mpk,
-                ];
-            });
-
-        $items = $kelasWali->concat($kelasPengajar);
+            ->values();
 
         return view('guru.kelas.index', compact('items', 'filter'));
     }
 
+    public function wali(Request $request)
+    {
+        $filter = $request->input('filter', 'aktif');
+
+        $kelasList = auth()->user()->kelas()
+            ->where('status', $filter)
+            ->withCount('siswa as jumlah_siswa')
+            ->get();
+
+        return view('guru.kelas.wali', compact('kelasList', 'filter'));
+    }
     public function show(Kelas $kelas)
     {
         $guru = auth()->user();

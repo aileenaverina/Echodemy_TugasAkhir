@@ -354,13 +354,13 @@
                 </div>
             </div>
 
-            <label class="flex items-center gap-2 text-sm">
-                <input type="checkbox" value="1"
-                    class="soal-is-random rounded border-border text-coral focus:ring-coral">
-                Acak urutan pilihan A/B/C/D
-            </label>
-
             <div class="soal-field-pg">
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" value="1"
+                        class="soal-is-random rounded border-border text-coral focus:ring-coral">
+                    Acak urutan pilihan A/B/C/D
+                </label>
+
                 <label class="text-xs font-semibold uppercase text-hitam2 block mb-1">Pilihan Jawaban</label>
                 <p class="text-xs text-hitam2 mb-2">Isi persentase pilihan yang benar (total harus 100%): jawaban
                     tunggal 100%, jawaban ganda dibagi, misal 50 / 30 / 20. Pilihan salah isi 0, atau angka negatif

@@ -45,25 +45,14 @@
                     </div>
 
                     <!-- NPSN + Singkatan -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <x-input-label for="npsn" value="NPSN"
-                                class="text-xs font-semibold tracking-wide uppercase text-hitam2" />
-                            <x-text-input id="npsn" name="npsn" type="text" placeholder="cth. 20501234"
-                                maxlength="8"
-                                class="mt-2 block w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm"
-                                :value="old('npsn')" required />
-                            <x-input-error :messages="$errors->get('npsn')" class="mt-2" />
-                        </div>
-                        <div>
-                            <x-input-label for="singkatan" value="Singkatan"
-                                class="text-xs font-semibold tracking-wide uppercase text-hitam2" />
-                            <x-text-input id="singkatan" name="singkatan" type="text" placeholder="cth. CB"
-                                maxlength="5"
-                                class="mt-2 block w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm"
-                                :value="old('singkatan')" required />
-                            <x-input-error :messages="$errors->get('singkatan')" class="mt-2" />
-                        </div>
+                    <div>
+                        <x-input-label for="npsn" value="NPSN"
+                            class="text-xs font-semibold tracking-wide uppercase text-hitam2" />
+                        <x-text-input id="npsn" name="npsn" type="text" placeholder="cth. 20501234"
+                            maxlength="8"
+                            class="mt-2 block w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm"
+                            :value="old('npsn')" required />
+                        <x-input-error :messages="$errors->get('npsn')" class="mt-2" />
                     </div>
 
                     <!-- Jenjang -->
@@ -157,11 +146,12 @@
                                 placeholder="nama@sekolah.ac.id"
                                 class="mt-2 block w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm"
                                 :value="old('email')" required />
+                            <p class="text-xs text-hitam2 mt-1.5">Email ini akan digunakan untuk login dan menerima informasi akun.</p>
                             <x-input-error :messages="$errors->get('email')" class="mt-2" />
                         </div>
                     </div>
 
-                    <p class="text-xs text-hitam2 -mt-1">Akun login sekolah akan dikirim ke email ini setelah
+                    <p class="text-xs text-coral -mt-1">Akun login sekolah akan dikirim ke email ini setelah
                         dikonfirmasi admin.</p>
 
                     <button type="submit"

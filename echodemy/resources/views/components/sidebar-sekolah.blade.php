@@ -4,13 +4,13 @@
          <img src="{{ asset('images/sekolah/home.svg') }}" alt="home"  class="w-4 h-4 shrink-0">
         Beranda
     </x-sidebar-link>
-    <x-sidebar-link :href="route('sekolah.kelas.index')" :active="request()->routeIs('sekolah.kelas.*')">
-        <img src="{{ asset('images/sekolah/school.svg') }}" alt="kelas"  class="w-4 h-4 shrink-0">
-        Kelas
-    </x-sidebar-link>
     <x-sidebar-link :href="route('sekolah.guru.index')" :active="request()->routeIs('sekolah.guru.*')">
         <img src="{{ asset('images/sekolah/teacher.svg') }}" alt="guru"  class="w-4 h-4 shrink-0">
         Guru
+    </x-sidebar-link>
+    <x-sidebar-link :href="route('sekolah.kelas.index')" :active="request()->routeIs('sekolah.kelas.*')">
+        <img src="{{ asset('images/sekolah/school.svg') }}" alt="kelas"  class="w-4 h-4 shrink-0">
+        Kelas
     </x-sidebar-link>
     <x-sidebar-link :href="route('sekolah.siswa.index')" :active="request()->routeIs('sekolah.siswa.*')">
         <img src="{{ asset('images/sekolah/users.svg') }}" alt="siswa"  class="w-4 h-4 shrink-0">

@@ -3,7 +3,7 @@
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-xs font-semibold tracking-widest text-coral uppercase mb-1">
-                    <a href="{{ route('guru.kelas.index') }}" class="hover:underline">Kelas Saya</a> &middot;
+                    <a href="{{ route('guru.wali-kelas.index') }}" class="hover:underline">Kelas Wali</a> &middot;
                     {{ $kelas->nama }}
                 </p>
                 <div class="flex items-center gap-3">

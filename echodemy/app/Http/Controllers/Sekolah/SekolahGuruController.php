@@ -119,11 +119,21 @@ class SekolahGuruController extends Controller
             'status' => ['required', 'in:aktif,nonaktif'],
         ]);
 
-        DB::transaction(function () use ($guru, $validated) {
-            $guru->update([
+        $emailBerubah = $guru->email !== $validated['email'];
+        $plainPassword = null;
+
+        DB::transaction(function () use ($guru, $validated, $emailBerubah, &$plainPassword) {
+            $data = [
                 'nama_lengkap' => $validated['nama_lengkap'],
                 'email' => $validated['email'],
-            ]);
+            ];
+
+            if ($emailBerubah) {
+                $plainPassword = Str::password(10);
+                $data['password'] = Hash::make($plainPassword);
+            }
+
+            $guru->update($data);
 
             $guru->detailUser?->update([
                 'nomor_telepon' => $validated['nomor_telepon'] ?? null,
@@ -131,11 +141,17 @@ class SekolahGuruController extends Controller
             ]);
         });
 
-        Log::create([
-            'deskripsi' => "Mengedit data guru {$guru->nama_lengkap}",
-            'user_id'   => auth()->id(),
-            'sekolah_id' => auth()->user()->sekolah_id,
-        ]);
+        if ($emailBerubah) {
+            try {
+                Mail::to($guru->email)->send(new GuruAccountCreatedMail($guru, $plainPassword));
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()->with('error', 'Data guru diperbarui, tetapi email akun baru gagal terkirim. Cek email lalu simpan ulang.');
+            }
+
+            return back()->with('success', 'Data guru diperbarui. Password baru dikirim ke email baru.');
+        }
 
         return back()->with('success', 'Data guru berhasil diperbarui.');
     }

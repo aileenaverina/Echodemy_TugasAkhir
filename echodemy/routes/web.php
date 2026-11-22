@@ -117,6 +117,7 @@ Route::middleware(['auth', 'role:sekolah'])->prefix('sekolah')->name('sekolah.')
 
 Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
     Route::get('/kelas', [GuruKelasController::class, 'index'])->name('kelas.index');
+    Route::get('/wali-kelas', [GuruKelasController::class, 'wali'])->name('wali-kelas.index');
     Route::get('/kelas/{kelas}', [GuruKelasController::class, 'show'])->name('kelas.show');
 
     Route::get('/kelas/{kelas}/mata-pelajaran', [GuruKelasMataPelajaranController::class, 'index'])->name('kelas.mata-pelajaran.index');

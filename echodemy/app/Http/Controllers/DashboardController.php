@@ -37,7 +37,9 @@ class DashboardController extends Controller
 
         $permintaanRegistrasi = Sekolah::latest()->take(4)->get();
 
-        $logAktivitas = Log::with('user')->latest()->take(4)->get();
+        $logAktivitas = Log::with('user')
+            ->whereHas('user', fn($q) => $q->whereIn('role', ['admin', 'sekolah']))
+            ->latest()->take(4)->get();
 
         return view('admin.dashboard', compact('stats', 'permintaanRegistrasi', 'logAktivitas'));
     }

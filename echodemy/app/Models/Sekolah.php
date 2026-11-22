@@ -65,4 +65,27 @@ class Sekolah extends Model
 
         return Wilayah::find($kabKode)?->nama;
     }
+
+    public static function generateSingkatan(string $nama): string
+    {
+        $abaikan = ['dan', 'di', 'yang', 'of', 'the'];
+        $kata = preg_split('/\s+/', trim(preg_replace('/[^A-Za-z0-9\s]/', '', $nama)));
+
+        $inisial = collect($kata)
+            ->filter()
+            ->reject(fn($k) => in_array(strtolower($k), $abaikan))
+            ->map(fn($k) => ctype_digit($k) ? $k : strtoupper(mb_substr($k, 0, 1)))
+            ->join('');
+
+        $dasar = substr($inisial ?: 'SKL', 0, 5);
+        $kode = $dasar;
+        $i = 1;
+
+        while (static::withTrashed()->where('singkatan', $kode)->exists()) {
+            $akhiran = (string) ++$i;
+            $kode = substr($dasar, 0, 5 - strlen($akhiran)) . $akhiran;
+        }
+
+        return $kode;
+    }
 }
