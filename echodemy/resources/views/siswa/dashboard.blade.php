@@ -4,7 +4,7 @@
     </x-slot>
 
     @if ($kelas)
-        <div class="bg-putih rounded-2xl shadow-sm p-5 mb-8 flex items-center gap-10">
+        <div class="bg-putih rounded-2xl shadow-sm p-5 mb-8 flex flex-wrap items-center gap-6 sm:gap-10">
             <div>
                 <p class="text-[11px] font-semibold tracking-widest uppercase text-hitam2 mb-1">Kelas</p>
                 <p class="font-display font-semibold text-lg">{{ $kelas->nama }}</p>
@@ -31,7 +31,7 @@
                     @php
                         $isImage = $item->mata_pelajaran->file && preg_match('/\.(jpg|jpeg|png|webp)$/i', $item->mata_pelajaran->file);
                     @endphp
-                    <a href="{{ route('siswa.mata-pelajaran-kelas.show', $item->mpk_id) }}" class="block bg-putih rounded-2xl shadow-sm overflow-hidden hover:shadow-md transition"></a>
+                    <a href="{{ route('siswa.mata-pelajaran-kelas.show', $item->mpk_id) }}" class="block bg-putih rounded-2xl shadow-sm overflow-hidden hover:shadow-md transition">
                         <div class="h-28 bg-cream2 bg-cover bg-center"
                             @if ($isImage) style="background-image: url('{{ \Storage::url($item->mata_pelajaran->file) }}')" @endif>
                         </div>

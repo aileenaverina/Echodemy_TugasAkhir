@@ -97,7 +97,7 @@
                 $('#sidebar-overlay').removeClass('hidden');
             });
 
-            $('#sidebar-overlay').on('click', function() {
+            $('#sidebar-overlay, #sidebar-close-btn').on('click', function() {
                 $('#sidebar').addClass('-translate-x-full');
                 $('#sidebar-overlay').addClass('hidden');
             });

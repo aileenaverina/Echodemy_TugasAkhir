@@ -7,7 +7,7 @@
     </x-slot>
 
     <!-- Info Card -->
-    <div class="bg-putih rounded-2xl shadow-sm p-5 mb-6 flex items-center gap-10">
+    <div class="bg-putih rounded-2xl shadow-sm p-5 mb-6 flex flex-wrap items-center gap-6 sm:gap-10">
         <div>
             <p class="text-[11px] font-semibold tracking-widest uppercase text-hitam2 mb-1">Siswa</p>
             <p class="font-medium">{{ $jumlahSiswa }} Siswa</p>
@@ -52,26 +52,26 @@
                                 @foreach ($bahanAjar->materis as $materi)
                                     @php $isDone = in_array($materi->id, $progresSelesai); @endphp
                                     <div
-                                        class="flex items-center justify-between px-4 py-2.5 rounded-lg border border-border">
-                                        <div class="flex items-center gap-2">
-                                            <svg class="w-4 h-4 text-hitam2" fill="none" viewBox="0 0 24 24"
+                                        class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-lg border border-border">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <svg class="w-4 h-4 text-hitam2 shrink-0" fill="none" viewBox="0 0 24 24"
                                                 stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                     d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                                             </svg>
                                             <a href="{{ route('siswa.materi.show', $materi) }}"
-                                                class="text-sm hover:underline">{{ $materi->nama }}</a>
+                                                class="text-sm hover:underline break-words">{{ $materi->nama }}</a>
                                         </div>
                                         <button type="button"
-                                            class="toggle-progress-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition
+                                            class="toggle-progress-btn shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition
                                             {{ $isDone ? 'border-teal text-teal bg-teal/10' : 'border-border text-hitam2 hover:bg-cream2' }}"
                                             data-id="{{ $materi->id }}" data-done="{{ $isDone ? '1' : '0' }}">
-                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24"
                                                 stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                     d="M4.5 12.75l6 6 9-13.5" />
                                             </svg>
-                                            <span class="btn-label">{{ $isDone ? 'Done' : 'Tandai Selesai' }}</span>
+                                            <span class="btn-label whitespace-nowrap">{{ $isDone ? 'Done' : 'Tandai Selesai' }}</span>
                                         </button>
                                     </div>
                                 @endforeach
@@ -85,8 +85,8 @@
                                 @foreach ($bahanAjar->assignments as $assignment)
                                     <a href="{{ route('siswa.assignment.show', $assignment) }}"
                                         class="block px-4 py-2.5 rounded-lg border border-border hover:bg-cream2 transition">
-                                        <div class="flex items-center gap-2">
-                                            <svg class="w-4 h-4 text-hitam2" fill="none" viewBox="0 0 24 24"
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <svg class="w-4 h-4 text-hitam2 shrink-0" fill="none" viewBox="0 0 24 24"
                                                 stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                     d="M9 12h3.75M9 15h3.75M9 18h3.75M3.75 4.5h16.5M4.5 4.5v15a1.5 1.5 0 001.5 1.5h12a1.5 1.5 0 001.5-1.5v-15" />
@@ -110,8 +110,8 @@
                                     @endphp
                                     <a href="{{ route('siswa.latihan.show', $latihan) }}"
                                         class="block px-4 py-2.5 rounded-lg border border-border hover:bg-cream2 transition">
-                                        <div class="flex items-center gap-2">
-                                            <svg class="w-4 h-4 text-hitam2" fill="none" viewBox="0 0 24 24"
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <svg class="w-4 h-4 text-hitam2 shrink-0" fill="none" viewBox="0 0 24 24"
                                                 stroke="currentColor" stroke-width="2">
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                     d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />

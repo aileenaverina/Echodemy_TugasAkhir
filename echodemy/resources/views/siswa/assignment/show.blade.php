@@ -47,7 +47,7 @@
     @endif
 
     @if ($status === 'dinilai')
-        <div class="bg-putih rounded-2xl shadow-sm p-6">
+        <div class="bg-putih rounded-2xl shadow-sm p-5 sm:p-6">
             <p class="text-xs font-semibold tracking-widest uppercase text-hitam2 mb-3">Jawaban Terkumpul</p>
             @if ($hasil->file)
                 <a href="{{ \Storage::url($hasil->file) }}" download class="inline-flex items-center gap-2 text-sm font-medium text-coral hover:underline mb-3">
@@ -61,7 +61,7 @@
             <p class="text-sm text-hitam2 mt-4">Tugas ini sudah dinilai dan tidak bisa diubah lagi.</p>
         </div>
     @else
-        <div class="bg-putih rounded-2xl shadow-sm p-6">
+        <div class="bg-putih rounded-2xl shadow-sm p-5 sm:p-6">
             <p class="text-xs font-semibold tracking-widest uppercase text-hitam2 mb-4">
                 {{ $hasil ? 'Kumpulkan Ulang' : 'Kumpulkan Tugas' }}
             </p>
@@ -87,7 +87,7 @@
                     </div>
                 @endif
 
-                <button type="submit" class="bg-ink text-cream text-sm font-medium rounded-lg px-5 py-2.5 hover:bg-hitam">
+                <button type="submit" class="w-full sm:w-auto bg-ink text-cream text-sm font-medium rounded-lg px-5 py-2.5 hover:bg-hitam">
                     {{ $hasil ? 'Kumpulkan Ulang' : 'Kumpulkan' }}
                 </button>
             </form>

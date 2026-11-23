@@ -44,7 +44,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <!-- Soal -->
-            <div class="lg:col-span-2 bg-putih rounded-2xl shadow-sm p-6">
+            <div class="lg:col-span-2 bg-putih rounded-2xl shadow-sm p-5 sm:p-6">
                 <p class="text-xs font-semibold tracking-widest uppercase text-hitam2 mb-2">Soal {{ $nomor }}
                     dari {{ $soalList->count() }}</p>
                 <p class="font-display font-semibold text-lg mb-5">{{ $soal->pertanyaan }}</p>
@@ -96,7 +96,7 @@
             </div>
 
             <!-- List Soal -->
-            <div class="bg-putih rounded-2xl shadow-sm p-5">
+            <div class="bg-putih rounded-2xl shadow-sm p-4 sm:p-5">
                 <p class="font-display font-semibold mb-3">List Soal</p>
                 <div class="flex flex-wrap gap-2">
                     @foreach ($soalList as $index => $item)
@@ -118,7 +118,7 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2 mt-6">
+        <div class="flex items-center justify-between sm:justify-end gap-2 mt-6">
             @if ($nomor > 1)
                 <a href="{{ route('siswa.latihan.kerjakan', [$latihan, $submission, 'soal' => $nomor - 1]) }}"
                     class="bg-putih border border-border text-ink text-sm font-medium rounded-lg px-5 py-2.5 hover:bg-cream2">

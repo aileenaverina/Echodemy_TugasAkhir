@@ -15,7 +15,7 @@
         <p class="text-xs text-hitam2 mb-4">💡 Blok teks di bawah untuk memunculkan tombol dengarkan.</p>
     @endif
 
-    <div class="bg-putih rounded-2xl shadow-sm p-6 max-w-3xl">
+    <div class="bg-putih rounded-2xl shadow-sm p-5 sm:p-6 max-w-3xl">
         @if ($materi->tipe === 'teks')
             <div id="content-panel" class="prose prose-sm max-w-none text-ink leading-relaxed">
                 {!! nl2br(e($materi->konten)) !!}
@@ -127,9 +127,10 @@
                     const range = selection.getRangeAt(0);
                     const rect = range.getBoundingClientRect();
 
+                    const maxLeft = $(window).width() - 48;
                     $('#floating-play-btn').css({
                         top: Math.max(8, rect.top - 48) + 'px',
-                        left: Math.max(8, rect.left + (rect.width / 2) - 20) + 'px',
+                        left: Math.min(maxLeft, Math.max(8, rect.left + (rect.width / 2) - 20)) + 'px',
                     }).removeClass('hidden');
 
                     setIcon('play');

@@ -21,7 +21,7 @@
     @endif
 
     <div class="flex flex-col sm:flex-row gap-4 mb-6">
-        <div class="bg-putih rounded-2xl shadow-sm p-5 flex items-center gap-10 flex-1">
+        <div class="bg-putih rounded-2xl shadow-sm p-5 flex flex-wrap items-center gap-6 sm:gap-10 flex-1">
             <div>
                 <p class="text-[11px] font-semibold tracking-widest uppercase text-hitam2 mb-1">Waktu</p>
                 <p class="font-display font-semibold text-lg">
@@ -42,7 +42,8 @@
             </div>
         </div>
 
-        <div class="bg-putih rounded-2xl shadow-sm p-5 relative">
+        <div class="bg-putih rounded-2xl shadow-sm p-5 flex justify-between items-start sm:block sm:relative">
+            <div>
             <p class="text-[11px] font-semibold tracking-widest uppercase text-hitam2 mb-1">Nilai</p>
             <p class="font-display font-semibold text-lg">
                 @if ($hasilNilai['nilai'] !== null)
@@ -53,12 +54,13 @@
                     -/100
                 @endif
             </p>
-            <p class="text-[10px] text-hitam2 absolute top-5 right-5 text-right max-w-[110px]">*Diambil dari percobaan
-                {{ $latihan->penilaian_percobaan }}</p>
         </div>
+        <p class="text-[10px] text-hitam2 text-right max-w-[120px] sm:absolute sm:top-5 sm:right-5">*Diambil dari percobaan
+            {{ $latihan->penilaian_percobaan }}</p>
     </div>
+</div>
 
-    <div class="flex items-center gap-3">
+<div class="flex flex-wrap items-center gap-3">
         @if ($submissionAktif)
             <form method="GET" action="{{ route('siswa.latihan.kerjakan', [$latihan, $submissionAktif]) }}">
                 <button type="submit"
