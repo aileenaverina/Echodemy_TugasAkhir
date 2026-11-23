@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Sekolah;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Mail\SiswaAccountCreatedMail;
 use App\Models\DetailUser;
 use App\Models\Kelas;
 use App\Models\Log;
@@ -13,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -72,8 +74,10 @@ class SekolahSiswaController extends Controller
 
         $sekolah = auth()->user()->sekolah;
         $tahunPendek = substr($validated['tahun_masuk'], -2);
+        $passwordSiswa = Str::password(10);
+        $passwordOrtu = Str::password(10);
 
-        DB::transaction(function () use ($validated, $sekolah, $tahunPendek) {
+        [$siswa, $ortu] = DB::transaction(function () use ($validated, $sekolah, $tahunPendek, $passwordSiswa, $passwordOrtu) {
             $nomorUrut = User::withTrashed()
                 ->where('sekolah_id', $sekolah->id)
                 ->where('role', UserRole::Siswa)
@@ -94,30 +98,40 @@ class SekolahSiswaController extends Controller
                 'nama_lengkap' => $validated['nama_lengkap'],
                 'kode_user' => 'S' . $suffix,
                 'email' => $validated['email'],
-                'password' => Hash::make(Str::password(10)),
+                'password' => Hash::make($passwordSiswa),
                 'sekolah_id' => $sekolah->id,
                 'detail_user_id' => $detailSiswa->id,
             ]);
 
             $siswa->kelas()->attach($validated['kelas_id']);
 
-            User::create([
+            $ortu = User::create([
                 'role' => UserRole::OrangTua,
                 'nama_lengkap' => $validated['nama_ortu'] ?? null,
                 'kode_user' => 'P' . $suffix,
                 'email' => null,
-                'password' => Hash::make(Str::password(10)),
+                'password' => Hash::make($passwordOrtu),
                 'sekolah_id' => $sekolah->id,
             ]);
+
+            Log::create([
+                'deskripsi' => "Menambah siswa {$validated['nama_lengkap']}",
+                'user_id'   => auth()->id(),
+                'sekolah_id' => auth()->user()->sekolah_id,
+            ]);
+
+            return [$siswa, $ortu];
         });
 
-        Log::create([
-            'deskripsi' => "Menambah siswa {$validated['nama_lengkap']}",
-            'user_id'   => auth()->id(),
-            'sekolah_id' => auth()->user()->sekolah_id,
-        ]);
+        try {
+            Mail::to($siswa->email)->send(new SiswaAccountCreatedMail($siswa, $passwordSiswa, $ortu, $passwordOrtu));
+        } catch (\Throwable $e) {
+            report($e);
 
-        return back()->with('success', 'Akun siswa dan orang tua berhasil dibuat.');
+            return back()->with('error', "Akun siswa {$siswa->nama_lengkap} dan orang tua dibuat, tetapi email gagal terkirim. Hubungi siswa secara langsung.");
+        }
+
+        return back()->with('success', 'Akun siswa dan orang tua berhasil dibuat dan email terkirim.');
     }
 
     public function update(Request $request, User $siswa): RedirectResponse
@@ -136,7 +150,18 @@ class SekolahSiswaController extends Controller
             'nomor_telepon_ortu_wali' => ['nullable', 'string', 'max:45'],
         ]);
 
-        DB::transaction(function () use ($siswa, $validated) {
+        $emailBerubah = $siswa->email !== $validated['email'];
+        $passwordSiswa = $passwordOrtu = $ortu = null;
+
+        if ($emailBerubah) {
+            $ortu = $this->findOrtu($siswa);
+            abort_unless($ortu, 404, 'Akun orang tua tidak ditemukan.');
+
+            $passwordSiswa = Str::password(10);
+            $passwordOrtu = Str::password(10);
+        }
+
+        DB::transaction(function () use ($siswa, $validated, $emailBerubah, $ortu, $passwordSiswa, $passwordOrtu) {
             $siswa->update([
                 'nama_lengkap' => $validated['nama_lengkap'],
                 'email' => $validated['email'],
@@ -150,6 +175,11 @@ class SekolahSiswaController extends Controller
             ]);
 
             $siswa->kelas()->sync([$validated['kelas_id']]);
+
+            if ($emailBerubah) {
+                $siswa->update(['password' => Hash::make($passwordSiswa)]);
+                $ortu->update(['password' => Hash::make($passwordOrtu)]);
+            }
         });
 
         Log::create([
@@ -157,6 +187,18 @@ class SekolahSiswaController extends Controller
             'user_id'   => auth()->id(),
             'sekolah_id' => auth()->user()->sekolah_id,
         ]);
+
+        if ($emailBerubah) {
+            try {
+                Mail::to($siswa->email)->send(new SiswaAccountCreatedMail($siswa, $passwordSiswa, $ortu, $passwordOrtu, 'email'));
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()->with('error', "Data {$siswa->nama_lengkap} diperbarui dan password direset, tetapi email gagal terkirim. Ubah email sekali lagi atau reset password ortu dari tombol Akun Ortu.");
+            }
+
+            return back()->with('success', 'Data siswa diperbarui. Password baru siswa dan orang tua dikirim ke email baru.');
+        }
 
         return back()->with('success', 'Data siswa berhasil diperbarui.');
     }
@@ -202,28 +244,24 @@ class SekolahSiswaController extends Controller
         $plainPassword = Str::password(10);
         $ortu->update(['password' => Hash::make($plainPassword)]);
 
-        $nomor = $siswa->detailUser?->nomor_telepon_ortu_wali;
-        $waLink = null;
+        Log::create([
+            'deskripsi' => "Mereset password akun orang tua dari siswa {$siswa->nama_lengkap}",
+            'user_id' => auth()->id(),
+            'sekolah_id' => auth()->user()->sekolah_id,
+        ]);
+        
+        try {
+            Mail::to($siswa->email)->send(new SiswaAccountCreatedMail($siswa, null, $ortu, $plainPassword, 'reset'));
+        } catch (\Throwable $e) {
+            report($e);
 
-        if ($nomor) {
-            $nomorWa = preg_replace('/[^0-9]/', '', $nomor);
-            if (str_starts_with($nomorWa, '0')) {
-                $nomorWa = '62' . substr($nomorWa, 1);
-            }
-
-            $pesan = "Halo, berikut akun login Echodemy untuk memantau {$siswa->nama_lengkap}:\n\n"
-                . "Kode User: {$ortu->kode_user}\n"
-                . "Password: {$plainPassword}\n\n"
-                . "Silakan login di " . route('login');
-
-            $waLink = 'https://wa.me/' . $nomorWa . '?text=' . urlencode($pesan);
+            return response()->json([
+                'message' => 'Password diubah, tetapi email gagal terkirim. Coba reset lagi.',
+            ], 500);
         }
 
-        return response()->json([
-            'kode_user' => $ortu->kode_user,
-            'password' => $plainPassword,
-            'wa_link' => $waLink,
-        ]);
+
+        return response()->json(['message' => "Password baru akun orang tua dikirim ke {$siswa->email}."]);
     }
 
     protected function findOrtu(User $siswa): ?User

@@ -21,6 +21,9 @@
     @if ($errors->any())
         <div class="bg-coral/10 text-coral text-sm rounded-lg px-4 py-3 mb-4">{{ $errors->first() }}</div>
     @endif
+    @if (session('error'))
+        <div class="bg-coral/10 text-coral text-sm rounded-lg px-4 py-3 mb-4">{{ session('error') }}</div>
+    @endif
 
     <form method="GET" action="{{ route('sekolah.siswa.index') }}" id="search-form" class="mb-5">
         <div class="relative max-w-md">
@@ -186,7 +189,8 @@
                     </div>
                 </div>
 
-                <p class="text-xs text-hitam2">Akun siswa dan akun orang tua akan dibuat otomatis.</p>
+                <p class="text-xs text-hitam2">Akun siswa dan akun orang tua dibuat otomatis. Kode user dan password
+                    keduanya dikirim ke email siswa.</p>
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button"
@@ -285,20 +289,13 @@
                         id="ortu-telepon" class="font-medium">-</span></div>
             </div>
 
-            <div id="ortu-password-box" class="hidden bg-cream2 rounded-lg p-4 mb-4">
-                <p class="text-xs font-semibold uppercase text-hitam2 mb-1">Password Baru</p>
-                <p id="ortu-password" class="font-mono font-semibold text-lg">-</p>
-            </div>
+            <p class="text-xs text-hitam2 mb-4">Password baru akan dikirim ke email siswa.</p>
 
             <div class="space-y-2">
                 <button type="button" id="ortu-reset-btn" data-id=""
                     class="w-full bg-ink text-cream text-sm font-medium rounded-lg py-2.5 hover:bg-hitam">
                     Buat Password Baru
                 </button>
-                <a id="ortu-wa-btn" href="#" target="_blank"
-                    class="hidden w-full text-center bg-teal/60 text-hitam text-sm font-medium rounded-lg py-2.5 hover:bg-teal/70">
-                    Kirim via WhatsApp
-                </a>
                 <button type="button"
                     class="modal-close-btn w-full bg-cream2 text-ink font-medium text-sm rounded-lg py-2.5 hover:bg-border">
                     Tutup
@@ -343,8 +340,6 @@
 
             $('.ortu-btn').on('click', function() {
                 const id = $(this).data('id');
-                $('#ortu-password-box').addClass('hidden');
-                $('#ortu-wa-btn').addClass('hidden');
                 $('#ortu-reset-btn').data('id', id);
 
                 $.getJSON('/sekolah/siswa/' + id + '/ortu').done(function(data) {
@@ -370,16 +365,26 @@
                 }).then(function(result) {
                     if (!result.isConfirmed) return;
 
+                    const $btn = $('#ortu-reset-btn').prop('disabled', true).text('Mengirim...');
+
                     $.post('/sekolah/siswa/' + id + '/ortu/reset-password', {
                         _token: $('meta[name="csrf-token"]').attr('content'),
                     }).done(function(data) {
-                        $('#ortu-password').text(data.password);
-                        $('#ortu-password-box').removeClass('hidden');
-
-                        if (data.wa_link) {
-                            $('#ortu-wa-btn').attr('href', data.wa_link).removeClass(
-                                'hidden');
-                        }
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil',
+                            text: data.message,
+                            confirmButtonColor: '#1C1A17',
+                        });
+                    }).fail(function(xhr) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal',
+                            text: xhr.responseJSON?.message ?? 'Terjadi kesalahan.',
+                            confirmButtonColor: '#1C1A17',
+                        });
+                    }).always(function() {
+                        $btn.prop('disabled', false).text('Buat Password Baru');
                     });
                 });
             });
