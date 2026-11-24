@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <p class="text-xs font-semibold tracking-widest text-coral uppercase mb-1">
-            <a href="{{ route('siswa.mata-pelajaran-kelas.show', $mataPelajaranKelas) }}"
+            <a href="{{ $backUrl ?? route('siswa.mata-pelajaran-kelas.show', $mataPelajaranKelas) }}"
                 class="hover:underline">{{ $mataPelajaranKelas->mataPelajaran->nama }}</a>
         </p>
         <h1 class="font-display text-2xl font-semibold">{{ $materi->nama }}</h1>
@@ -130,7 +130,8 @@
                     const maxLeft = $(window).width() - 48;
                     $('#floating-play-btn').css({
                         top: Math.max(8, rect.top - 48) + 'px',
-                        left: Math.min(maxLeft, Math.max(8, rect.left + (rect.width / 2) - 20)) + 'px',
+                        left: Math.min(maxLeft, Math.max(8, rect.left + (rect.width / 2) -
+                            20)) + 'px',
                     }).removeClass('hidden');
 
                     setIcon('play');

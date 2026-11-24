@@ -153,7 +153,7 @@
                 .toggleClass('bg-teal', total === 100)
                 .toggleClass('bg-coral', total !== 100);
 
-            let pesan = 'Pas 100%, bobot siap dipakai untuk raport.';
+            let pesan = 'Data telah 100%, bobot siap dipakai untuk raport.';
             if (total < 100) pesan = 'Kurang ' + (100 - total) + '% lagi.';
             if (total > 100) pesan = 'Lebih ' + (total - 100) + '%, kurangi bobotnya.';
             if (total === 0) pesan = 'Belum ada item yang diberi bobot.';

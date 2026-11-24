@@ -12,6 +12,23 @@ use Illuminate\View\View;
 
 class GuruMateriController extends Controller
 {
+    public function show(Materi $materi): View
+    {
+        $bahanAjar = $materi->bahanAjar;
+        $mataPelajaranKelas = $bahanAjar->mataPelajaranKelas;
+
+        $isPengajar = $mataPelajaranKelas->gurus->pluck('id')->contains(auth()->id());
+        $isWali = $mataPelajaranKelas->kelas->waliKelas->pluck('id')->contains(auth()->id());
+        abort_unless($isPengajar || $isWali, 403);
+
+        $ext = $materi->file ? strtolower(pathinfo($materi->file, PATHINFO_EXTENSION)) : null;
+        $isPdf = $ext === 'pdf';
+        $ttsAvailable = $materi->tipe === 'teks' || ($materi->tipe === 'file' && $isPdf);
+        $backUrl = route('guru.mata-pelajaran-kelas.show', $mataPelajaranKelas);
+
+        return view('siswa.materi.show', compact('materi', 'mataPelajaranKelas', 'ext', 'isPdf', 'ttsAvailable', 'backUrl'));
+    }
+    
     public function edit(Materi $materi): View
     {
         $this->authorizeMateri($materi);
@@ -29,8 +46,11 @@ class GuruMateriController extends Controller
             'konten' => ['required_if:tipe,teks', 'nullable', 'string'],
             'url' => ['required_if:tipe,url', 'nullable', 'url', 'max:500'],
             'file' => [
-                Rule::requiredIf(fn () => $request->input('tipe') === 'file' && ! $materi->file),
-                'nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx', 'max:20480',
+                Rule::requiredIf(fn() => $request->input('tipe') === 'file' && ! $materi->file),
+                'nullable',
+                'file',
+                'mimes:pdf,doc,docx,ppt,pptx',
+                'max:20480',
             ],
         ]);
 

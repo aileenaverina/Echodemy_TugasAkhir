@@ -161,6 +161,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
 
     Route::get('/materi/{materi}/edit', [GuruMateriController::class, 'edit'])->name('materi.edit');
     Route::put('/materi/{materi}', [GuruMateriController::class, 'update'])->name('materi.update');
+    Route::get('/materi/{materi}', [GuruMateriController::class, 'show'])->name('materi.show');
 
     Route::get('/latihan/{latihan}', [GuruLatihanController::class, 'show'])->name('latihan.show');
     Route::get('/latihan/{latihan}/soal', [GuruLatihanController::class, 'soal'])->name('latihan.soal');
@@ -169,7 +170,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::put('/latihan/{latihan}/pengaturan', [GuruLatihanController::class, 'updatePengaturan'])->name('latihan.pengaturan.update');
     Route::get('/latihan/{latihan}/edit-soal', [GuruLatihanController::class, 'editSoal'])->name('latihan.edit-soal');
     Route::put('/latihan/{latihan}/edit-soal', [GuruLatihanController::class, 'updateSoal'])->name('latihan.soal.update');
-    
+
     Route::put('/assignment/{assignment}/pengaturan', [GuruAssignmentController::class, 'updatePengaturan'])->name('assignment.pengaturan.update');
     Route::get('/assignment/{assignment}', [GuruAssignmentController::class, 'show'])->name('assignment.show');
     Route::put('/assignment/{assignment}/hasil/{hasilAssignment}', [GuruAssignmentController::class, 'updateNilai'])->name('assignment.hasil.update');
@@ -182,8 +183,6 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::post('/rapor/kelas/{kelas}/terbitkan-semua', [GuruRaporController::class, 'terbitkanSemua'])->name('rapor.terbitkan-semua');
 
     Route::get('/log', [GuruLogController::class, 'index'])->name('log.index');
-
-    
 });
 
 Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->group(function () {
@@ -205,8 +204,6 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
 
     Route::get('/notifikasi', [SiswaNotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('/notifikasi/{notif}/toggle', [SiswaNotifikasiController::class, 'toggle'])->name('notifikasi.toggle');
-
-    
 });
 
 Route::middleware(['auth', 'role:orang_tua'])->prefix('ortu')->name('ortu.')->group(function () {

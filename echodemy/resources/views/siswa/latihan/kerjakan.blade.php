@@ -143,7 +143,7 @@
     <script>
         $(function() {
             const jawabUrl = '{{ route('siswa.latihan.jawab', [$latihan, $submission]) }}';
-            const nextUrl = @json($nomor < $soalList->count() ? route('siswa.latihan.kerjakan', [$latihan, $submission, 'soal' => $nomor + 1]) : null);
+            const nextUrl = '{{ $nomor < $soalList->count() ? route('siswa.latihan.kerjakan', [$latihan, $submission, 'soal' => $nomor + 1]) : '' }}';
             const selesaiUrl = '{{ route('siswa.latihan.selesai', [$latihan, $submission]) }}';
 
             function refreshPilihan() {
