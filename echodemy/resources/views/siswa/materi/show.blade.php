@@ -12,7 +12,7 @@
     </div>
 
     @if ($ttsAvailable)
-        <p class="text-xs text-hitam2 mb-4">💡 Blok teks di bawah untuk memunculkan tombol dengarkan.</p>
+        <p class="text-md text-teal font-semibold mb-4">💡 Gunakan Fitur TEXT-TO-SPEECH untuk mendengarkan materi. Blok teks di bawah untuk memunculkan tombol dengarkan.</p>
     @endif
 
     <div class="bg-putih rounded-2xl shadow-sm p-5 sm:p-6 max-w-3xl">

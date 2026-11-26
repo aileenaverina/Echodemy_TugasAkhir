@@ -116,11 +116,11 @@
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                                            d="M16.5 8.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v8.25A2.25 2.25 0 006 16.5h2.25m8.25-8.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-7.5A2.25 2.25 0 018.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 00-2.25 2.25v6" />
                                     </svg>
                                 </button>
                                 <span
-                                    class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ink text-cream text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition">Share</span>
+                                    class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-ink text-cream text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition">Salin</span>
                             </div>
                             <div class="relative group">
                                 <button type="button"
@@ -166,7 +166,8 @@
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                 d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                                         </svg>
-                                        <a href="{{ route('guru.materi.show', $materi) }}" class="text-sm hover:underline">{{ $materi->nama }}</a>
+                                        <a href="{{ route('guru.materi.show', $materi) }}"
+                                            class="text-sm hover:underline">{{ $materi->nama }}</a>
                                         @if ($materi->is_lock)
                                             <span
                                                 class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber/60 text-hitam">Terkunci</span>
@@ -463,7 +464,8 @@
                     <select name="target_bahan_ajar_id" id="share-item-section" required disabled
                         class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm"></select>
                 </div>
-                <p class="text-xs text-hitam2">Item disalin dalam keadaan terkunci dan bobot 0. Batas waktu ikut dari aslinya, ubah di halaman Bobot.
+                <p class="text-xs text-hitam2">Item disalin dalam keadaan terkunci dan bobot 0. Batas waktu ikut dari
+                    aslinya, ubah di halaman Bobot.
                     Jawaban siswa tidak ikut disalin.</p>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button"

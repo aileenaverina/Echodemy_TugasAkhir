@@ -33,12 +33,5 @@
             @include('profile.partials.update-password-form')
         </div>
 
-        <!-- Delete account -->
-        <div class="bg-putih rounded-2xl shadow-sm p-6">
-            <p class="text-xs font-semibold tracking-widest text-coral uppercase mb-1">Zona Berbahaya</p>
-            <h2 class="font-display font-semibold text-lg mb-4">Hapus Akun</h2>
-            @include('profile.partials.delete-user-form')
-        </div>
-
     </div>
 </x-app-layout>

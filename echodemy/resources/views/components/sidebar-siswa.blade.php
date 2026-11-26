@@ -7,7 +7,7 @@
             </svg>
         </button>
     </div>
-    <x-sidebar-link :href="route('dashboard')" :active="request()->routeIs('siswa.mata-pelajaran.*')">
+    <x-sidebar-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
         <img src="{{ asset('images/siswa/book.svg') }}" alt="mapel" class="w-4 h-4 shrink-0">
         Mata Pelajaran Saya
     </x-sidebar-link>
