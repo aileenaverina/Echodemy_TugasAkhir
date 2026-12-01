@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-widest text-hitam2 uppercase mb-1">Verifikasi dan Akses</p>
+                <p class="text-xs font-semibold tracking-widest text-hitam2 uppercase mb-1">Manajemen Akun Admin</p>
                 <h1 class="font-display text-2xl font-semibold">Daftar Akun Admin</h1>
             </div>
             <button type="button" id="add-btn"

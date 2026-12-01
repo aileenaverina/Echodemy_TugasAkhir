@@ -12,7 +12,8 @@
     </div>
 
     @if ($ttsAvailable)
-        <p class="text-md text-teal font-semibold mb-4">💡 Gunakan Fitur TEXT-TO-SPEECH untuk mendengarkan materi. Blok teks di bawah untuk memunculkan tombol dengarkan.</p>
+        <p class="text-md text-teal font-semibold mb-4">💡 Gunakan Fitur TEXT-TO-SPEECH untuk mendengarkan materi. Blok
+            teks di bawah untuk memunculkan tombol dengarkan.</p>
     @endif
 
     <div class="bg-putih rounded-2xl shadow-sm p-5 sm:p-6 max-w-3xl">
@@ -73,118 +74,282 @@
     @if ($materi->tipe === 'file' && $isPdf)
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     @endif
-
+    <div id="tts-bar"
+        class="hidden sticky top-2 z-40 max-w-3xl mb-4 bg-putih border border-border rounded-2xl shadow-sm px-4 py-3 flex flex-wrap items-center gap-3">
+        <button type="button" id="tts-all-btn"
+            class="bg-ink text-cream text-sm font-medium rounded-lg px-4 py-2 hover:bg-hitam flex items-center gap-2">
+            <svg id="tts-all-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+            </svg>
+            <span id="tts-all-label">Dengarkan Semua</span>
+        </button>
+        <button type="button" id="tts-stop-btn"
+            class="hidden bg-cream2 text-ink text-sm font-medium rounded-lg px-4 py-2 hover:bg-border flex items-center gap-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 6h12v12H6z" />
+            </svg>
+            Berhenti
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+            <label for="tts-rate" class="text-xs font-semibold uppercase text-hitam2">Kecepatan</label>
+            <select id="tts-rate"
+                class="rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm py-1.5">
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1">1x (Normal)</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+            </select>
+        </div>
+    </div>
     <script>
         $(function() {
-            if (!('speechSynthesis' in window)) {
-                $('#unsupported-warning').removeClass('hidden');
+            const hasTTS = 'speechSynthesis' in window;
+            if (!hasTTS) $('#unsupported-warning').removeClass('hidden');
+
+            function enableReadAll() {
+                if (hasTTS) $('#tts-bar').removeClass('hidden');
             }
+            @if ($materi->tipe === 'teks')
+                enableReadAll();
+            @endif
 
-            let currentText = '';
-            let isSpeaking = false;
-            let isPaused = false;
-
-            let voices = [];
-
-            function loadVoices() {
-                if ('speechSynthesis' in window) voices = speechSynthesis.getVoices();
-            }
-            loadVoices();
-            if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
-
-            function setIcon(state) {
-                const $icon = $('#floating-play-icon');
-                if (state === 'pause') {
-                    $icon.html('<path d="M6 5h4v14H6zM14 5h4v14h-4z" />').removeClass('ml-0.5');
-                } else {
-                    $icon.html('<path d="M8 5v14l11-7z" />').addClass('ml-0.5');
+            if (hasTTS) {
+                let voices = [];
+                let rate = 1;
+                try {
+                    rate = parseFloat(localStorage.getItem('tts-rate')) || 1;
+                } catch (e) {}
+                $('#tts-rate').val(String(rate));
+                if (!$('#tts-rate').val()) {
+                    rate = 1;
+                    $('#tts-rate').val('1');
                 }
-            }
 
-            function hideFloatingBtn() {
-                $('#floating-play-btn').addClass('hidden');
-                speechSynthesis.cancel();
-                isSpeaking = false;
-                isPaused = false;
-            }
+                let currentText = ''; // teks yang diblok
+                let state = {
+                    source: null,
+                    status: 'idle'
+                }; // source: 'all' | 'selection'
+                let chunks = [],
+                    chunkIndex = 0,
+                    session = 0,
+                    restartOnResume = false;
 
-            // Deteksi seleksi teks (mouse di desktop, touch/selection di HP)
-            $(document).on('mouseup touchend', function(e) {
-                // Jangan ganggu kalau yang diklik itu tombolnya sendiri
-                if ($(e.target).closest('#floating-play-btn').length) return;
+                function loadVoices() {
+                    voices = speechSynthesis.getVoices();
+                }
+                loadVoices();
+                speechSynthesis.onvoiceschanged = loadVoices;
 
-                setTimeout(function() {
-                    const selection = window.getSelection();
-                    const text = selection.toString().trim();
+                function getVoice() {
+                    return voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith('id'));
+                }
 
-                    if (!text || !$('#content-panel')[0]?.contains(selection.anchorNode)) {
-                        hideFloatingBtn();
+                function setPlayIcon($icon, playing, nudge) {
+                    $icon.html(playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z" />' : '<path d="M8 5v14l11-7z" />');
+                    if (nudge) $icon.toggleClass('ml-0.5', !playing);
+                }
+
+                function refreshUI() {
+                    const playing = state.status === 'playing';
+                    const paused = state.status === 'paused';
+                    const allActive = state.source === 'all';
+                    const selActive = state.source === 'selection';
+
+                    setPlayIcon($('#tts-all-icon'), allActive && playing, false);
+                    $('#tts-all-label').text(allActive && playing ? 'Jeda' : (allActive && paused ? 'Lanjutkan' :
+                        'Dengarkan Semua'));
+                    $('#tts-stop-btn').toggleClass('hidden', state.status === 'idle');
+                    setPlayIcon($('#floating-play-icon'), selActive && playing, true);
+                }
+
+                // Pecah teks per kalimat supaya tidak terpotong di teks panjang
+                // dan posisi bacaan bisa dilanjutkan saat kecepatan diubah.
+                function splitChunks(text) {
+                    const result = [];
+                    text.replace(/\s*\n+\s*/g, '\n').split('\n').forEach(function(line) {
+                        const sentences = line.match(/[^.!?]+[.!?]*\s*/g) || [line];
+                        let buf = '';
+                        sentences.forEach(function(s) {
+                            const parts = s.length > 300 ? (s.match(/.{1,250}(\s|$)/g) || [s]) : [
+                                s
+                            ];
+                            parts.forEach(function(p) {
+                                if ((buf + p).length > 200 && buf) {
+                                    result.push(buf.trim());
+                                    buf = '';
+                                }
+                                buf += p;
+                            });
+                        });
+                        if (buf.trim()) result.push(buf.trim());
+                    });
+                    return result.filter(Boolean);
+                }
+
+                function hardCancel() {
+                    speechSynthesis.cancel();
+                    speechSynthesis.resume();
+                }
+
+                function speakChunk(mySession) {
+                    if (mySession !== session) return;
+
+                    if (chunkIndex >= chunks.length) {
+                        state = {
+                            source: null,
+                            status: 'idle'
+                        };
+                        refreshUI();
                         return;
                     }
 
-                    currentText = text;
-
-                    const range = selection.getRangeAt(0);
-                    const rect = range.getBoundingClientRect();
-
-                    const maxLeft = $(window).width() - 48;
-                    $('#floating-play-btn').css({
-                        top: Math.max(8, rect.top - 48) + 'px',
-                        left: Math.min(maxLeft, Math.max(8, rect.left + (rect.width / 2) -
-                            20)) + 'px',
-                    }).removeClass('hidden');
-
-                    setIcon('play');
-                    isSpeaking = false;
-                    isPaused = false;
-                }, 10);
-            });
-
-            $('#floating-play-btn').on('click', function() {
-                if (!currentText) return;
-
-                if (isSpeaking && !isPaused) {
-                    speechSynthesis.pause();
-                    isPaused = true;
-                    setIcon('play');
-                    return;
+                    const u = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                    u.lang = 'id-ID';
+                    u.voice = getVoice();
+                    u.rate = rate;
+                    u.onend = function() {
+                        if (mySession !== session) return;
+                        chunkIndex++;
+                        speakChunk(mySession);
+                    };
+                    u.onerror = function(e) {
+                        if (mySession !== session) return;
+                        if (e.error === 'interrupted' || e.error === 'canceled') return;
+                        stopSpeech();
+                    };
+                    speechSynthesis.speak(u);
                 }
 
-                if (isPaused) {
-                    speechSynthesis.resume();
-                    isPaused = false;
-                    setIcon('pause');
-                    return;
+                function startSpeech(text, source) {
+                    if (!getVoice()) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Suara tidak tersedia',
+                            text: 'Perangkat/browser kamu tidak memiliki suara Bahasa Indonesia untuk Text-to-Speech.',
+                            confirmButtonColor: '#1C1A17',
+                        });
+                        return;
+                    }
+
+                    chunks = splitChunks(text);
+                    if (!chunks.length) return;
+
+                    session++;
+                    hardCancel();
+                    chunkIndex = 0;
+                    restartOnResume = false;
+                    state = {
+                        source: source,
+                        status: 'playing'
+                    };
+                    speakChunk(session);
+                    refreshUI();
                 }
 
-                speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(currentText);
-                utterance.lang = 'id-ID';
+                function restartCurrent() {
+                    session++;
+                    hardCancel();
+                    restartOnResume = false;
+                    state.status = 'playing';
+                    speakChunk(session);
+                    refreshUI();
+                }
 
-                const matchingVoice = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(
-                    'id'));
-                if (!matchingVoice) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Suara tidak tersedia',
-                        text: 'Perangkat/browser kamu tidak memiliki suara Bahasa Indonesia untuk Text-to-Speech.',
-                        confirmButtonColor: '#1C1A17',
+                function stopSpeech() {
+                    session++;
+                    hardCancel();
+                    restartOnResume = false;
+                    state = {
+                        source: null,
+                        status: 'idle'
+                    };
+                    refreshUI();
+                }
+
+                function toggle(source, getText) {
+                    if (state.source === source && state.status === 'playing') {
+                        speechSynthesis.pause();
+                        state.status = 'paused';
+                    } else if (state.source === source && state.status === 'paused') {
+                        if (restartOnResume) {
+                            restartCurrent();
+                        } else {
+                            speechSynthesis.resume();
+                            state.status = 'playing';
+                        }
+                    } else {
+                        startSpeech(getText(), source);
+                    }
+                    refreshUI();
+                }
+
+                function hideFloatingBtn() {
+                    $('#floating-play-btn').addClass('hidden');
+                    if (state.source === 'selection') stopSpeech();
+                }
+
+                // Dengarkan semua
+                $('#tts-all-btn').on('click', function() {
+                    toggle('all', function() {
+                        const panel = document.getElementById('content-panel');
+                        return panel ? panel.innerText : '';
                     });
-                    return;
-                }
-                utterance.voice = matchingVoice;
+                });
 
-                utterance.onend = function() {
-                    isSpeaking = false;
-                    isPaused = false;
-                    setIcon('play');
-                };
+                $('#tts-stop-btn').on('click', stopSpeech);
 
-                speechSynthesis.speak(utterance);
-                isSpeaking = true;
-                isPaused = false;
-                setIcon('pause');
-            });
+                // Kecepatan (berlaku untuk "semua" maupun teks yang diblok)
+                $('#tts-rate').on('change', function() {
+                    rate = parseFloat($(this).val()) || 1;
+                    try {
+                        localStorage.setItem('tts-rate', rate);
+                    } catch (e) {}
+
+                    if (state.status === 'playing') restartCurrent();
+                    else if (state.status === 'paused') restartOnResume = true;
+                });
+
+                // Deteksi seleksi teks (mouse di desktop, touch/selection di HP)
+                $(document).on('mouseup touchend', function(e) {
+                    if ($(e.target).closest('#floating-play-btn, #tts-bar').length) return;
+
+                    setTimeout(function() {
+                        const selection = window.getSelection();
+                        const text = selection.toString().trim();
+
+                        if (!text || !$('#content-panel')[0]?.contains(selection.anchorNode)) {
+                            hideFloatingBtn();
+                            return;
+                        }
+
+                        if (state.source === 'selection') stopSpeech();
+                        currentText = text;
+
+                        const range = selection.getRangeAt(0);
+                        const rect = range.getBoundingClientRect();
+
+                        const maxLeft = $(window).width() - 48;
+                        $('#floating-play-btn').css({
+                            top: Math.max(8, rect.top - 48) + 'px',
+                            left: Math.min(maxLeft, Math.max(8, rect.left + (rect.width /
+                                    2) - 20)) +
+                                'px',
+                        }).removeClass('hidden');
+
+                        refreshUI();
+                    }, 10);
+                });
+
+                $('#floating-play-btn').on('click', function() {
+                    if (!currentText) return;
+                    toggle('selection', function() {
+                        return currentText;
+                    });
+                });
+            }
 
             @if ($materi->tipe === 'file' && $isPdf)
                 pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -212,6 +377,7 @@
                                 return '<p class="mb-3">' + $('<div>').text(p).html() + '</p>';
                             }).join('');
                             $('#content-panel').removeClass('hidden').html(paragraphs);
+                            enableReadAll();
                         } else {
                             $('#pdf-empty-warning').removeClass('hidden');
                         }

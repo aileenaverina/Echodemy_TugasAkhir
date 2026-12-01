@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('anggota_kelas', function (Blueprint $table) {
             $table->foreignId('kelas_id')->constrained('kelass')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->timestamps();
 
             $table->primary(['kelas_id', 'user_id']);
         });

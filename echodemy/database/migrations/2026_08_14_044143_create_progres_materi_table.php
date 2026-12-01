@@ -15,7 +15,6 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('materi_id')->constrained('materis')->cascadeOnDelete();
             $table->boolean('is_done')->default(false);
-            $table->timestamps();
             
             $table->primary(['user_id', 'materi_id']);
         });
