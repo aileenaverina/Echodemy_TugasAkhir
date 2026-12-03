@@ -28,6 +28,7 @@ use App\Http\Controllers\Sekolah\SekolahKelasController;
 use App\Http\Controllers\Sekolah\SekolahLogController;
 use App\Http\Controllers\Sekolah\SekolahSiswaController;
 use App\Http\Controllers\Siswa\SiswaAssignmentController;
+use App\Http\Controllers\Siswa\SiswaFlashcardController;
 use App\Http\Controllers\Siswa\SiswaLatihanController;
 use App\Http\Controllers\Siswa\SiswaMataPelajaranController;
 use App\Http\Controllers\Siswa\SiswaMateriController;
@@ -189,6 +190,9 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
     Route::get('/mata-pelajaran-kelas/{mataPelajaranKelas}', [SiswaMataPelajaranController::class, 'show'])->name('mata-pelajaran-kelas.show');
     Route::post('/materi/{materi}/toggle-progress', [SiswaMataPelajaranController::class, 'toggleProgress'])->name('materi.toggle-progress');
     Route::get('/materi/{materi}', [SiswaMateriController::class, 'show'])->name('materi.show');
+    Route::post('/materi/{materi}/flashcard', [SiswaFlashcardController::class, 'generate'])
+        ->middleware('throttle:5,1')
+        ->name('materi.flashcard');
 
     Route::get('/latihan/{latihan}', [SiswaLatihanController::class, 'show'])->name('latihan.show');
     Route::post('/latihan/{latihan}/mulai', [SiswaLatihanController::class, 'mulai'])->name('latihan.mulai');

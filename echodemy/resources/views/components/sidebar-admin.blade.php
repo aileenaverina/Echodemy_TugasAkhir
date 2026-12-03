@@ -14,7 +14,7 @@
     </x-sidebar-link>
     <x-sidebar-link :href="route('admin.akun.index')" :active="request()->routeIs('admin.akun.*')">
         <img src="{{ asset('images/admin/safe.svg') }}" alt="safe" class="w-4 h-4 shrink-0">
-        Manajemen Akun Admin
+        Manajemen Akun Admin    
     </x-sidebar-link>
     <x-sidebar-link :href="route('admin.log.index')" :active="request()->routeIs('admin.log.*')">
         <img src="{{ asset('images/admin/log.svg') }}" alt="log" class="w-4 h-4 shrink-0">

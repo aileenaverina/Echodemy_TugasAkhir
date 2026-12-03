@@ -7,6 +7,10 @@
         <h1 class="font-display text-2xl font-semibold">{{ $materi->nama }}</h1>
     </x-slot>
 
+    @if ($ttsAvailable)
+        @include('siswa.materi.partials.flashcard')
+    @endif
+
     <div id="unsupported-warning" class="hidden bg-coral/10 text-coral text-sm rounded-lg px-4 py-3 mb-4">
         Browser kamu belum mendukung fitur Text-to-Speech. Coba gunakan Google Chrome atau Microsoft Edge versi terbaru.
     </div>
