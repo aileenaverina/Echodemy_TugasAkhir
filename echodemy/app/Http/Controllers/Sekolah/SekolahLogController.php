@@ -37,8 +37,6 @@ class SekolahLogController extends Controller
         $logs = $query->paginate(15)->withQueryString();
 
         $counts = [
-            // 'admin' => Log::whereHas('user', fn($q) => $q->where('role', 'admin'))->count(),
-            // 'sekolah' => Log::whereHas('user', fn($q) => $q->where('role', 'sekolah'))->count(),
             'semua' => Log::whereHas('user', fn($q) => $q->where('sekolah_id', $sekolahId)->whereIn('role', ['guru', 'siswa']))->count(),
             'guru'  => Log::whereHas('user', fn($q) => $q->where('sekolah_id', $sekolahId)->where('role', 'guru'))->count(),
             'siswa' => Log::whereHas('user', fn($q) => $q->where('sekolah_id', $sekolahId)->where('role', 'siswa'))->count(),

@@ -41,10 +41,6 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-//?
-// Route::get('/dashboard', function () {
-//     return view('dashboard');
-
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth'])
     ->name('dashboard');

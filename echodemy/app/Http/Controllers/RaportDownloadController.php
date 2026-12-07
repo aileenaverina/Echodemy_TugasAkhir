@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class RaportDownloadController extends Controller
 {
-     public function unduh(Raport $raport)
+    public function unduh(Raport $raport)
     {
         abort_unless($this->boleh($raport), 403);
         abort_unless(Storage::disk('local')->exists($raport->file), 404);
