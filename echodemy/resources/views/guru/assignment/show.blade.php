@@ -28,10 +28,6 @@
             class="bg-cream2 text-ink text-sm font-medium rounded-lg px-4 py-2.5 hover:bg-border">
             Pengaturan
         </button>
-        <button type="button" id="edit-pengaturan-btn"
-            class="bg-cream2 text-ink text-sm font-medium rounded-lg px-4 py-2.5 hover:bg-border">
-            Edit Pengaturan
-        </button>
     </div>
 
     <div class="bg-putih rounded-2xl shadow-sm overflow-hidden">
@@ -84,7 +80,9 @@
                                 @endif
                                 <button type="button"
                                     class="mark-nilai-btn w-8 h-8 rounded-lg bg-amber/60 text-hitam flex items-center justify-center hover:bg-amber/70"
-                                    data-id="{{ $hasil->id }}" data-nilai="{{ $hasil->nilai }}">
+                                    data-id="{{ $hasil->id }}" data-nilai="{{ $hasil->nilai }}"
+                                    data-nama="{{ $hasil->siswa->nama_lengkap }}" data-text="{{ $hasil->text }}"
+                                    data-file="{{ $hasil->file ? \Storage::url($hasil->file) : '' }}">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                         stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -105,10 +103,21 @@
     </div>
     <div id="nilai-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 py-8 overflow-y-auto">
         <div class="modal-overlay absolute inset-0 bg-ink/40"></div>
-        <div class="relative bg-putih rounded-2xl shadow-lg w-full max-w-sm p-6 my-auto">
+        <div class="relative bg-putih rounded-2xl shadow-lg w-full max-w-lg p-6 my-auto">
             <p class="text-xs font-semibold tracking-widest text-coral uppercase mb-1">Beri Nilai</p>
             <h2 class="font-display font-semibold text-lg mb-4">Nilai Tugas</h2>
-
+            <div class="mb-4">
+                <p class="text-xs font-semibold uppercase text-hitam2">Siswa</p>
+                <p id="nilai-nama" class="font-medium"></p>
+            </div>
+            <div class="mb-4">
+                <p class="text-xs font-semibold uppercase text-hitam2 mb-2">Jawaban</p>
+                <div id="nilai-jawaban-text"
+                    class="hidden bg-cream2 rounded-lg p-3 text-sm whitespace-pre-line max-h-60 overflow-y-auto"></div>
+                <a id="nilai-jawaban-file" href="#" target="_blank"
+                    class="hidden inline-block mt-2 text-coral text-sm hover:underline">Lihat File</a>
+                <p id="nilai-jawaban-kosong" class="hidden text-sm text-hitam2">-</p>
+            </div>
             <form id="nilai-form" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
@@ -116,73 +125,6 @@
                     <label class="text-xs font-semibold uppercase text-hitam2">Nilai (0-100)</label>
                     <input type="number" name="nilai" id="nilai-input" min="0" max="100" required
                         class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button"
-                        class="modal-close-btn text-sm font-medium text-hitam2 px-4 py-2 hover:text-ink">Batal</button>
-                    <button type="submit"
-                        class="bg-ink text-cream text-sm font-medium rounded-lg px-4 py-2 hover:bg-hitam">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Edit Pengaturan Tugas -->
-    <div id="edit-pengaturan-modal"
-        class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 py-8 overflow-y-auto">
-        <div class="modal-overlay absolute inset-0 bg-ink/40"></div>
-        <div class="relative bg-putih rounded-2xl shadow-lg w-full max-w-lg p-6 my-auto">
-            <p class="text-xs font-semibold tracking-widest text-coral uppercase mb-1">Edit</p>
-            <h2 class="font-display font-semibold text-lg mb-4">Pengaturan Tugas</h2>
-
-            <form method="POST" action="{{ route('guru.assignment.pengaturan.update', $assignment) }}"
-                class="space-y-4">
-                @csrf
-                @method('PUT')
-
-                <div>
-                    <label class="text-xs font-semibold uppercase text-hitam2">Judul</label>
-                    <input type="text" name="judul" value="{{ $assignment->judul }}" required
-                        class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-semibold uppercase text-hitam2">Kategori</label>
-                        <select name="kategori"
-                            class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
-                            @foreach (['harian' => 'Harian', 'tengah_semester' => 'Tengah Semester', 'akhir_semester' => 'Akhir Semester'] as $val => $label)
-                                <option value="{{ $val }}"
-                                    {{ $assignment->kategori === $val ? 'selected' : '' }}>{{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase text-hitam2">Tipe Pengumpulan</label>
-                        <select name="tipe_pengumpulan"
-                            class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
-                            <option value="file" {{ $assignment->tipe_pengumpulan === 'file' ? 'selected' : '' }}>
-                                File</option>
-                            <option value="text" {{ $assignment->tipe_pengumpulan === 'text' ? 'selected' : '' }}>
-                                Teks</option>
-                            <option value="keduanya"
-                                {{ $assignment->tipe_pengumpulan === 'keduanya' ? 'selected' : '' }}>Keduanya</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="text-xs font-semibold uppercase text-hitam2">Batas Waktu</label>
-                        <input type="datetime-local" name="batas_waktu"
-                            value="{{ $assignment->batas_waktu?->format('Y-m-d\TH:i') }}"
-                            class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
-                    </div>
-                    <div>
-                        <label class="text-xs font-semibold uppercase text-hitam2">Bobot (%)</label>
-                        <input type="number" name="persen_nilai_akhir"
-                            value="{{ $assignment->persen_nilai_akhir ?? 0 }}" min="0" max="100"
-                            class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
-                    </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button"
@@ -257,25 +199,28 @@
     <script>
         $(function() {
             $('.mark-nilai-btn').on('click', function() {
-                $('#nilai-input').val($(this).data('nilai'));
+                const $btn = $(this);
+                const teks = $btn.attr('data-text') || '';
+                const file = $btn.attr('data-file') || '';
+
+                $('#nilai-nama').text($btn.attr('data-nama') || '');
+                $('#nilai-jawaban-text').text(teks).toggleClass('hidden', !teks);
+                $('#nilai-jawaban-file').attr('href', file || '#').toggleClass('hidden', !file);
+                $('#nilai-jawaban-kosong').toggleClass('hidden', !!(teks || file));
+
+                $('#nilai-input').val($btn.data('nilai'));
                 $('#nilai-form').attr('action',
-                    '{{ url('/guru/assignment/' . $assignment->id . '/hasil') }}/' + $(this).data('id')
+                    '{{ url('/guru/assignment/' . $assignment->id . '/hasil') }}/' + $btn.data('id')
                 );
                 $('#nilai-modal').removeClass('hidden');
             });
 
-            $('.modal-close-btn, .modal-overlay').on('click', function() {
-                $(this).closest('[id$="-modal"]').addClass('hidden');
-            });
-
-            $('#edit-pengaturan-btn').on('click', function() {
-                $('#edit-pengaturan-modal').removeClass('hidden');
-            });
-            $('.modal-close-btn, .modal-overlay').on('click', function() {
-                $(this).closest('[id$="-modal"]').addClass('hidden');
-            });
             $('#pengaturan-btn').on('click', function() {
                 $('#pengaturan-modal').removeClass('hidden');
+            });
+
+            $('.modal-close-btn, .modal-overlay').on('click', function() {
+                $(this).closest('[id$="-modal"]').addClass('hidden');
             });
 
             @if ($errors->any())

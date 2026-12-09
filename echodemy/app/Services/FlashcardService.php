@@ -26,6 +26,10 @@ class FlashcardService
 
         $response = Http::withHeaders(['x-goog-api-key' => $key])
             ->timeout(60)
+            ->retry(3, 1500, function ($e) {
+                return $e instanceof \Illuminate\Http\Client\ConnectionException
+                    || ($e instanceof \Illuminate\Http\Client\RequestException && $e->response->status() === 503);
+            }, throw: false)
             ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
                 'contents' => [[
                     'parts' => [$this->isiMateri($materi), ['text' => $prompt]],
@@ -55,9 +59,11 @@ class FlashcardService
         if ($response->failed()) {
             Log::warning('Gemini gagal', ['status' => $response->status(), 'body' => $response->body()]);
 
-            throw new RuntimeException($response->status() === 429
-                ? 'Kuota AI sedang habis, coba lagi nanti.'
-                : 'Layanan AI sedang bermasalah, coba lagi.');
+            throw new RuntimeException(match ($response->status()) {
+                429 => 'Kuota AI sedang habis, coba lagi nanti.',
+                503 => 'Layanan AI sedang sibuk, coba lagi sebentar lagi.',
+                default => 'Layanan AI sedang bermasalah, coba lagi.',
+            });
         }
 
         $teks = collect($response->json('candidates.0.content.parts', []))->pluck('text')->join('');

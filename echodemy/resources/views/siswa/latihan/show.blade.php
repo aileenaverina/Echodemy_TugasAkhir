@@ -42,25 +42,27 @@
             </div>
         </div>
 
-        <div class="bg-putih rounded-2xl shadow-sm p-5 flex justify-between items-start sm:block sm:relative">
+        <div
+            class="bg-putih rounded-2xl shadow-sm p-5 flex justify-between items-start gap-4 sm:flex-col sm:justify-start sm:gap-1">
             <div>
-            <p class="text-[11px] font-semibold tracking-widest uppercase text-hitam2 mb-1">Nilai</p>
-            <p class="font-display font-semibold text-lg">
-                @if ($hasilNilai['nilai'] !== null)
-                    {{ $hasilNilai['nilai'] }}/100
-                @elseif ($hasilNilai['status'] === 'menunggu_koreksi')
-                    <span class="text-sm text-hitam2">Menunggu penilaian</span>
-                @else
-                    -/100
-                @endif
+                <p class="text-[11px] font-semibold tracking-widest uppercase text-hitam2 mb-1">Nilai</p>
+                <p class="font-display font-semibold text-lg">
+                    @if ($hasilNilai['nilai'] !== null)
+                        {{ $hasilNilai['nilai'] }}/100
+                    @elseif ($hasilNilai['status'] === 'menunggu_koreksi')
+                        <span class="text-sm text-hitam2">Menunggu penilaian</span>
+                    @else
+                        -/100
+                    @endif
+                </p>
+            </div>
+            <p class="text-[10px] text-hitam2 text-right sm:text-left max-w-[120px] sm:max-w-none">
+                *Diambil dari percobaan {{ $latihan->penilaian_percobaan }}
             </p>
         </div>
-        <p class="text-[10px] text-hitam2 text-right max-w-[120px] sm:absolute sm:top-5 sm:right-5">*Diambil dari percobaan
-            {{ $latihan->penilaian_percobaan }}</p>
     </div>
-</div>
 
-<div class="flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
         @if ($submissionAktif)
             <form method="GET" action="{{ route('siswa.latihan.kerjakan', [$latihan, $submissionAktif]) }}">
                 <button type="submit"

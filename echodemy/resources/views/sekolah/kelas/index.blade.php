@@ -204,6 +204,14 @@
                             </label>
                         @endforeach
                     </div>
+                    <p class="text-xs text-hitam2 mt-2">
+                        Mata pelajaran yang dibutuhkan belum ada? Ajukan penambahan ke pihak aplikasi melalui email
+                        @if (config('app.admin_email'))
+                            <a href="mailto:{{ config('app.admin_email') }}"
+                                class="text-coral hover:underline">{{ config('app.admin_email') }}</a>
+                        @endif
+                        .
+                    </p>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -216,6 +224,7 @@
         </div>
     </div>
 
+    {{-- Modal Edit Kelas --}}
     <div id="edit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 py-8 overflow-y-auto">
         <div class="modal-overlay absolute inset-0 bg-ink/40"></div>
         <div class="relative bg-putih rounded-2xl shadow-lg w-full max-w-md p-6 my-auto">
@@ -261,6 +270,14 @@
                             </label>
                         @endforeach
                     </div>
+                    <p class="text-xs text-hitam2 mt-2">
+                        Mata pelajaran yang dibutuhkan belum ada? Ajukan penambahan ke pihak aplikasi melalui email
+                        @if (config('app.admin_email'))
+                            <a href="mailto:{{ config('app.admin_email') }}"
+                                class="text-coral hover:underline">{{ config('app.admin_email') }}</a>
+                        @endif
+                        .
+                    </p>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">

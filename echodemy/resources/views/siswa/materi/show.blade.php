@@ -4,12 +4,15 @@
             <a href="{{ $backUrl ?? route('siswa.mata-pelajaran-kelas.show', $mataPelajaranKelas) }}"
                 class="hover:underline">{{ $mataPelajaranKelas->mataPelajaran->nama }}</a>
         </p>
-        <h1 class="font-display text-2xl font-semibold">{{ $materi->nama }}</h1>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="font-display text-2xl font-semibold">{{ $materi->nama }}</h1>
+
+            @if ($ttsAvailable)
+                @include('siswa.materi.partials.flashcard')
+            @endif
+        </div>
     </x-slot>
 
-    @if ($ttsAvailable)
-        @include('siswa.materi.partials.flashcard')
-    @endif
 
     <div id="unsupported-warning" class="hidden bg-coral/10 text-coral text-sm rounded-lg px-4 py-3 mb-4">
         Browser kamu belum mendukung fitur Text-to-Speech. Coba gunakan Google Chrome atau Microsoft Edge versi terbaru.
@@ -19,7 +22,35 @@
         <p class="text-md text-teal font-semibold mb-4">💡 Gunakan Fitur TEXT-TO-SPEECH untuk mendengarkan materi. Blok
             teks di bawah untuk memunculkan tombol dengarkan.</p>
     @endif
-
+    <div id="tts-bar"
+        class="hidden sticky top-2 z-40 max-w-3xl mb-4 bg-putih border border-border rounded-2xl shadow-sm px-4 py-3 flex flex-wrap items-center gap-3">
+        <button type="button" id="tts-all-btn"
+            class="bg-ink text-cream text-sm font-medium rounded-lg px-4 py-2 hover:bg-hitam flex items-center gap-2">
+            <svg id="tts-all-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+            </svg>
+            <span id="tts-all-label">Dengarkan Semua</span>
+        </button>
+        <button type="button" id="tts-stop-btn"
+            class="hidden bg-cream2 text-ink text-sm font-medium rounded-lg px-4 py-2 hover:bg-border flex items-center gap-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 6h12v12H6z" />
+            </svg>
+            Berhenti
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+            <label for="tts-rate" class="text-xs font-semibold uppercase text-hitam2">Kecepatan</label>
+            <select id="tts-rate"
+                class="rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm py-1.5">
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1">1x (Normal)</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+            </select>
+        </div>
+    </div>
     <div class="bg-putih rounded-2xl shadow-sm p-5 sm:p-6 max-w-3xl">
         @if ($materi->tipe === 'teks')
             <div id="content-panel" class="prose prose-sm max-w-none text-ink leading-relaxed">
@@ -78,35 +109,7 @@
     @if ($materi->tipe === 'file' && $isPdf)
         <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     @endif
-    <div id="tts-bar"
-        class="hidden sticky top-2 z-40 max-w-3xl mb-4 bg-putih border border-border rounded-2xl shadow-sm px-4 py-3 flex flex-wrap items-center gap-3">
-        <button type="button" id="tts-all-btn"
-            class="bg-ink text-cream text-sm font-medium rounded-lg px-4 py-2 hover:bg-hitam flex items-center gap-2">
-            <svg id="tts-all-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z" />
-            </svg>
-            <span id="tts-all-label">Dengarkan Semua</span>
-        </button>
-        <button type="button" id="tts-stop-btn"
-            class="hidden bg-cream2 text-ink text-sm font-medium rounded-lg px-4 py-2 hover:bg-border flex items-center gap-2">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M6 6h12v12H6z" />
-            </svg>
-            Berhenti
-        </button>
-        <div class="flex items-center gap-2 ml-auto">
-            <label for="tts-rate" class="text-xs font-semibold uppercase text-hitam2">Kecepatan</label>
-            <select id="tts-rate"
-                class="rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm py-1.5">
-                <option value="0.5">0.5x</option>
-                <option value="0.75">0.75x</option>
-                <option value="1">1x (Normal)</option>
-                <option value="1.25">1.25x</option>
-                <option value="1.5">1.5x</option>
-                <option value="2">2x</option>
-            </select>
-        </div>
-    </div>
+
     <script>
         $(function() {
             const hasTTS = 'speechSynthesis' in window;
