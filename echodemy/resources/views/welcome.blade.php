@@ -99,11 +99,6 @@
         <div
             class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-20 lg:pt-20 lg:pb-28 grid lg:grid-cols-2 gap-14 items-center">
             <div>
-                <span
-                    class="inline-flex items-center gap-2 bg-putih border border-border rounded-full px-3 py-1 text-xs font-semibold text-hitam2">
-                    <span class="w-2 h-2 rounded-full bg-teal"></span> Learning Management System
-                </span>
-
                 <h1 class="font-display font-semibold text-4xl sm:text-5xl lg:text-6xl leading-[1.1] mt-5">
                     Belajar menghafal jadi lebih
                     <span class="relative inline-block text-coral">
