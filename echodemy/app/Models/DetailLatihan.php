@@ -12,7 +12,13 @@ class DetailLatihan extends Model
     protected $table = 'detail_latihans';
 
     protected $fillable = [
-        'nomor', 'pertanyaan', 'tipe_soal', 'jawaban', 'is_random', 'nilai', 'latihan_id',
+        'nomor',
+        'pertanyaan',
+        'tipe_soal',
+        'jawaban',
+        'is_random',
+        'nilai',
+        'latihan_id',
     ];
 
     protected $casts = [
@@ -28,6 +34,14 @@ class DetailLatihan extends Model
     public function pilihans()
     {
         return $this->hasMany(Pilihan::class, 'detail_latihan_id');
+    }
+
+    // Huruf A/B/C/D ditampilkan berdasarkan posisi, supaya urutan acak tidak ketahuan.
+    public function pilihanUrut(int $submissionId)
+    {
+        return $this->is_random
+            ? $this->pilihans->sortBy(fn($p) => crc32($submissionId . '-' . $p->id))->values()
+            : $this->pilihans->sortBy('nomor_abjad')->values();
     }
 
     public function answers()

@@ -19,7 +19,7 @@ class SubmissionService
     {
         $latihan = $submission->latihan;
 
-        $batasKerja = $submission->created_at->copy()->addMinutes($latihan->waktu_kerja);
+        $batasKerja = $submission->batasSelesai();
         $waktuKumpul = now()->min($batasKerja);
 
         $telat = $latihan->batas_waktu && $waktuKumpul->greaterThan($latihan->batas_waktu);
@@ -42,7 +42,7 @@ class SubmissionService
                     return;
                 }
 
-                if (now()->greaterThan($s->created_at->copy()->addMinutes($s->latihan->waktu_kerja))) {
+                if (now()->greaterThan($s->batasSelesai())) {
                     $this->finalisasi($s);
                 }
             });

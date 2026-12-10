@@ -55,9 +55,7 @@
 
                     @if ($soal->tipe_soal === 'pilihan_ganda')
                         @php
-                            $pilihans = $soal->is_random
-                                ? $soal->pilihans->sortBy(fn($p) => crc32($submission->id . '-' . $p->id))->values()
-                                : $soal->pilihans->sortBy('nomor_abjad');
+                            $pilihans = $soal->pilihanUrut($submission->id);
                             $terpilih = json_decode($jawabanTersimpan[$soal->id] ?? '[]', true) ?: [];
                             $jumlahBenar = $soal->pilihans->where('persentase_correct', '>', 0)->count();
                             $adaPenalti = $soal->pilihans->contains(fn($p) => $p->persentase_correct < 0);
@@ -79,7 +77,7 @@
                                         class="hidden pilihan-input"
                                         {{ in_array($pilihan->id, $terpilih) ? 'checked' : '' }}>
                                     <span
-                                        class="pilihan-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 bg-cream2 text-hitam2">{{ $pilihan->nomor_abjad }}</span>
+                                        class="pilihan-badge w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 bg-cream2 text-hitam2">{{ chr(65 + $loop->index) }}</span>
                                     <span class="text-sm">{{ $pilihan->pilihan_jawaban }}</span>
                                 </label>
                             @endforeach
@@ -143,8 +141,10 @@
     <script>
         $(function() {
             const jawabUrl = '{{ route('siswa.latihan.jawab', [$latihan, $submission]) }}';
-            const nextUrl = '{{ $nomor < $soalList->count() ? route('siswa.latihan.kerjakan', [$latihan, $submission, 'soal' => $nomor + 1]) : '' }}';
+            const nextUrl =
+                '{{ $nomor < $soalList->count() ? route('siswa.latihan.kerjakan', [$latihan, $submission, 'soal' => $nomor + 1]) : '' }}';
             const selesaiUrl = '{{ route('siswa.latihan.selesai', [$latihan, $submission]) }}';
+            const showUrl = '{{ route('siswa.latihan.show', $latihan) }}';
 
             function refreshPilihan() {
                 $('.pilihan-option').each(function() {
@@ -158,6 +158,13 @@
             $('.pilihan-input').on('change', refreshPilihan);
             refreshPilihan();
 
+            let selesaiDitolak = false;
+
+            // Kalau halaman dipulihkan dari cache back/forward, paksa muat ulang dari server
+            window.addEventListener('pageshow', function(e) {
+                if (e.persisted) window.location.reload();
+            });
+
             function saveAnswer(callback) {
                 const data = $('#jawaban-form').serialize();
                 $.ajax({
@@ -165,8 +172,15 @@
                     method: 'POST',
                     data: data,
                     timeout: 8000
+                }).fail(function(xhr) {
+                    // Percobaan sudah dikumpulkan (mis. halaman ini dibuka lewat tombol back)
+                    if (xhr.status === 403 && xhr.responseJSON && xhr.responseJSON.sudah_selesai) {
+                        selesaiDitolak = true;
+                        $(window).off('beforeunload');
+                        window.location.replace(showUrl);
+                    }
                 }).always(function() {
-                    if (callback) callback();
+                    if (callback && !selesaiDitolak) callback();
                 });
             }
 
@@ -189,6 +203,7 @@
                         cancelButtonText: 'Batal',
                     }).then(function(result) {
                         if (result.isConfirmed) {
+                            $(window).off('beforeunload');
                             const form = $('<form>', {
                                 method: 'POST',
                                 action: selesaiUrl

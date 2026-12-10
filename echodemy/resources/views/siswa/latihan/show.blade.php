@@ -14,10 +14,6 @@
     @if ($latihan->batas_waktu)
         <p class="text-sm font-semibold text-coral mb-4">Deadline:
             {{ $latihan->batas_waktu->translatedFormat('l, d M Y H:i') }}</p>
-        @if (now()->greaterThan($latihan->batas_waktu))
-            <p class="text-xs text-hitam2 mb-4">Deadline sudah lewat. Pengumpulan sekarang tercatat telat dan nilainya
-                ditentukan guru.</p>
-        @endif
     @endif
 
     <div class="flex flex-col sm:flex-row gap-4 mb-6">
@@ -61,9 +57,10 @@
             </p>
         </div>
     </div>
-
     <div class="flex flex-wrap items-center gap-3">
-        @if ($submissionAktif)
+        @php $ditutup = $latihan->sudahLewatDeadline(); @endphp
+
+        @if ($submissionAktif && !$ditutup)
             <form method="GET" action="{{ route('siswa.latihan.kerjakan', [$latihan, $submissionAktif]) }}">
                 <button type="submit"
                     class="bg-ink text-cream text-sm font-medium rounded-lg px-5 py-2.5 hover:bg-hitam">
@@ -75,7 +72,7 @@
                 class="bg-ink text-cream text-sm font-medium rounded-lg px-5 py-2.5 hover:bg-hitam">
                 Lihat
             </a>
-            @if ($sisaPercobaan > 0)
+            @if ($sisaPercobaan > 0 && !$ditutup)
                 <form method="POST" action="{{ route('siswa.latihan.mulai', $latihan) }}">
                     @csrf
                     <button type="submit"
@@ -84,7 +81,7 @@
                     </button>
                 </form>
             @endif
-        @else
+        @elseif (!$ditutup)
             <form method="POST" action="{{ route('siswa.latihan.mulai', $latihan) }}">
                 @csrf
                 <button type="submit"
@@ -92,6 +89,10 @@
                     Kerjakan
                 </button>
             </form>
+        @endif
+
+        @if ($ditutup)
+            <p class="text-sm text-hitam2">Deadline sudah lewat, latihan ini sudah ditutup.</p>
         @endif
     </div>
 </x-app-layout>

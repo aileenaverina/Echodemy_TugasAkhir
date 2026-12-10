@@ -273,16 +273,16 @@
                                 <select name="kategori"
                                     class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
                                     <option value="harian">Harian</option>
-                                    <option value="tengah_semester">Tengah Semester (UTS)</option>
-                                    <option value="akhir_semester">Akhir Semester (UAS)</option>
+                                    <option value="tengah_semester">UTS</option>
+                                    <option value="akhir_semester">UAS</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="text-xs font-semibold uppercase text-hitam2">Nilai yang Diambil</label>
                                 <select name="penilaian_percobaan"
                                     class="mt-2 w-full rounded-lg border-border bg-cream2 focus:border-coral focus:ring-coral text-sm">
-                                    <option value="tertinggi">Percobaan tertinggi</option>
-                                    <option value="terakhir">Percobaan terakhir</option>
+                                    <option value="tertinggi">Tertinggi</option>
+                                    <option value="terakhir">Terakhir</option>
                                 </select>
                             </div>
                         </div>

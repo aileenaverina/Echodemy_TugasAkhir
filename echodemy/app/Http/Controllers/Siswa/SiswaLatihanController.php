@@ -13,6 +13,7 @@ use App\Services\SubmissionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class SiswaLatihanController extends Controller
@@ -56,7 +57,10 @@ class SiswaLatihanController extends Controller
         if ($existing) {
             return redirect()->route('siswa.latihan.kerjakan', [$latihan, $existing]);
         }
-
+        if ($latihan->sudahLewatDeadline()) {
+            return redirect()->route('siswa.latihan.show', $latihan)
+                ->with('error', 'Deadline sudah lewat, latihan ini sudah ditutup.');
+        }
         $percobaanDipakai = Submission::where('latihan_id', $latihan->id)
             ->where('user_id', $siswa->id)
             ->whereIn('status', ['dikumpulkan', 'telat', 'dinilai'])
@@ -74,10 +78,13 @@ class SiswaLatihanController extends Controller
         return redirect()->route('siswa.latihan.kerjakan', [$latihan, $submission]);
     }
 
-    public function kerjakan(Request $request, Latihan $latihan, Submission $submission, SubmissionService $svc): View|RedirectResponse
+    public function kerjakan(Request $request, Latihan $latihan, Submission $submission, SubmissionService $svc): Response|RedirectResponse
     {
         $this->authorizeSubmission($latihan, $submission);
-        abort_if($submission->status !== 'draft', 403, 'Percobaan ini sudah selesai.');
+        if ($submission->status !== 'draft') {
+            return redirect()->route('siswa.latihan.show', $latihan)
+                ->with('error', 'Percobaan ini sudah dikumpulkan dan tidak bisa dikerjakan lagi.');
+        }
 
         $soalList = $latihan->detailLatihans()->with('pilihans')->orderBy('nomor')->get();
 
@@ -92,7 +99,7 @@ class SiswaLatihanController extends Controller
         $jawabanTersimpan = Answer::where('submission_id', $submission->id)
             ->pluck('jawaban', 'detail_latihan_id');
 
-        $deadline = $submission->created_at->copy()->addMinutes($latihan->waktu_kerja);
+        $deadline = $submission->batasSelesai();
 
         if (now()->greaterThan($deadline)) {
             $svc->finalisasi($submission);
@@ -101,7 +108,7 @@ class SiswaLatihanController extends Controller
                 ->with('error', 'Waktu habis, jawabanmu sudah tersimpan otomatis.');
         }
 
-        return view('siswa.latihan.kerjakan', compact(
+        return response()->view('siswa.latihan.kerjakan', compact(
             'latihan',
             'submission',
             'soalList',
@@ -109,14 +116,20 @@ class SiswaLatihanController extends Controller
             'nomor',
             'jawabanTersimpan',
             'deadline'
-        ));
+        ))->withHeaders([
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+        ]);
     }
 
     public function jawab(Request $request, Latihan $latihan, Submission $submission): JsonResponse
     {
         $this->authorizeSubmission($latihan, $submission);
-        abort_if($submission->status !== 'draft', 403);
-        $batas = $submission->created_at->copy()->addMinutes($latihan->waktu_kerja)->addSeconds(15);
+        if ($submission->status !== 'draft') {
+            return response()->json(['success' => false, 'sudah_selesai' => true], 403);
+        }
+        $batas = $submission->batasSelesai()->addSeconds(15);
         if (now()->greaterThan($batas)) {
             app(SubmissionService::class)->finalisasi($submission);
             return response()->json(['success' => false, 'waktu_habis' => true], 403);
@@ -198,7 +211,11 @@ class SiswaLatihanController extends Controller
 
         $answers = $submission->answers()->with('detailLatihan.pilihans')->get();
 
-        return view('siswa.latihan.hasil', compact('latihan', 'submission', 'answers'));
+        // Kunci jawaban baru boleh dilihat setelah deadline lewat (tanpa deadline = tidak dibuka)
+        $tampilkanKunci = $latihan->batas_waktu && now()->greaterThan($latihan->batas_waktu);
+
+
+        return view('siswa.latihan.hasil', compact('latihan', 'submission', 'answers', 'tampilkanKunci'));
     }
 
     protected function authorize(Latihan $latihan): void
