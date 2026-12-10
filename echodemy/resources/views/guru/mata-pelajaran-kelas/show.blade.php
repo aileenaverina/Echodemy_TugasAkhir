@@ -187,8 +187,8 @@
                         </p>
                         <div class="space-y-2 mb-4">
                             @foreach ($bahanAjar->assignments as $assignment)
-                                <div
-                                    class="flex items-center justify-between px-4 py-2.5 rounded-lg border border-border">
+                                <div @if ($isPengajar) data-edit-url="{{ route('guru.assignment.show', $assignment) }}" @endif
+                                    class="item-row flex items-center justify-between px-4 py-2.5 rounded-lg border border-border {{ $isPengajar ? 'cursor-pointer hover:bg-cream2 transition' : '' }}">
                                     <div class="flex items-center gap-2">
                                         <svg class="w-4 h-4 text-hitam2" fill="none" viewBox="0 0 24 24"
                                             stroke="currentColor" stroke-width="2">
@@ -217,8 +217,8 @@
                             @endforeach
 
                             @foreach ($bahanAjar->latihans as $latihan)
-                                <div
-                                    class="flex items-center justify-between px-4 py-2.5 rounded-lg border border-border">
+                                <div @if ($isPengajar) data-edit-url="{{ route('guru.assignment.show', $assignment) }}" @endif
+                                    class="item-row flex items-center justify-between px-4 py-2.5 rounded-lg border border-border {{ $isPengajar ? 'cursor-pointer hover:bg-cream2 transition' : '' }}">
                                     <div class="flex items-center gap-2">
                                         <svg class="w-4 h-4 text-hitam2" fill="none" viewBox="0 0 24 24"
                                             stroke="currentColor" stroke-width="2">
@@ -635,6 +635,12 @@
                 });
             });
 
+            // klik baris tugas/latihan = klik edit
+            $('.item-row[data-edit-url]').on('click', function(e) {
+                if ($(e.target).closest('button, a, form').length) return;
+                window.location.href = $(this).data('edit-url');
+            });
+            
             // share item: pilih kelas tujuan lalu section tujuan
             let shareTargets = [];
 
