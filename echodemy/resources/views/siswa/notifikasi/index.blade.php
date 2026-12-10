@@ -27,7 +27,7 @@
                                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                                     </svg>
-                                    <span class="btn-label">{{ $notif->is_read ? 'Done' : 'Tandai Selesai' }}</span>
+                                    <span class="btn-label">{{ $notif->is_read ? 'Done' : 'Tandai Dibaca' }}</span>
                                 </button>
                             </td>
                         </tr>
@@ -56,7 +56,7 @@
                     $btn.closest('tr').removeClass('bg-amber/5');
                 } else {
                     $btn.removeClass('border-teal text-teal bg-teal/10').addClass('border-border text-hitam2 hover:bg-cream2');
-                    $btn.find('.btn-label').text('Tandai Selesai');
+                    $btn.find('.btn-label').text('Tandai Dibaca');
                     $btn.closest('tr').addClass('bg-amber/5');
                 }
             });
